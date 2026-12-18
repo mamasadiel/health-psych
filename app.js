@@ -85,7 +85,7 @@ function home() {
    ${never.map(s => `<a href="#${hs(s.id)}">${s.id} ${esc(s.name)}<span>Never asked</span></a>`).join('')}${once.map(s => `<a href="#${hs(s.id)}">${s.id} ${esc(s.name)}<span>Asked once</span></a>`).join('')}</div></div></div></section>
 
   <section class="sect"><div class="wrap"><p class="eyebrow">Tools</p><h2>Everything to prepare.</h2><p class="lede">Built from your notes, your exams and the real papers.</p>
-  <div class="cards four">${[['cards', 'Flashcards', 'Spaced repetition. Cards you miss come back sooner.', dueN() + ' due'], ['practice', 'Practice questions', 'Exam-style questions you mark yourself, tick by tick.', Q.length + ' questions'], ['papers', 'Past papers', 'Every 2024–25 Health question, tagged and timed.', P.length + ' papers'], ['mistakes', 'My exam mistakes', 'Every mark you lost, and how to get it back.', M.length + ' fixes']].map(x => `<a class="card tcard" href="#${x[0]}">${ic(x[0])}<h3>${x[1]}</h3><p class="mute">${x[2]}</p><div class="foot"><span>Open →</span><span class="mute">${x[3]}</span></div></a>`).join('')}</div></div></section>
+  <div class="cards four">${[['cards', 'Flashcards', 'Spaced repetition. Cards you miss come back sooner.', dueN() + ' due'], ['practice', 'Practice questions', 'Exam-style questions you mark yourself, tick by tick.', Q.length + ' questions'], ['papers', 'Past papers', 'Every 2024–25 Health question, tagged and timed, plus papers back to 2020.', P.length + ' papers'], ['mistakes', 'My exam mistakes', 'Every mark you lost, and how to get it back.', M.length + ' fixes']].map(x => `<a class="card tcard" href="#${x[0]}">${ic(x[0])}<h3>${x[1]}</h3><p class="mute">${x[2]}</p><div class="foot"><span>Open →</span><span class="mute">${x[3]}</span></div></a>`).join('')}</div></div></section>
 
   <section class="sect"><div class="wrap"><p class="eyebrow">How it works</p><h2>Learn. Recall. Practise.</h2>
   <div class="steps">${[['Learn', 'Read one subtopic. The short version first, tap for detail.'], ['Recall', 'Do the flashcards. Say the answer before you flip.'], ['Practise', 'Answer exam questions, then a timed past paper.']].map((x, i) => `<div class="card"><b>${i + 1}</b><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></div></section>`;
@@ -213,19 +213,23 @@ function qScore() {
 let pp = 3;
 function papers() {
   const c = asked(), mx = Math.max(...Object.values(c));
-  return `<section class="page"><div class="narrow">${head('<a href="#home">Home</a> / Past papers', '', 'Past papers', 'Every Health question on the current syllabus, from June 2024 to June 2025.')}
+  return `<section class="page"><div class="narrow">${head('<a href="#home">Home</a> / Past papers', '', 'Past papers', 'Every Health question on the current syllabus (June 2024 – June 2025), plus older papers back to 2020.')}
   <div class="seg" role="tablist">${[3, 4].map(n => `<button role="tab" data-pp="${n}" class="${pp === n ? 'on' : ''}" aria-selected="${pp === n}">Paper ${n}</button>`).join('')}<button role="tab" data-pp="0" class="${pp === 0 ? 'on' : ''}" aria-selected="${pp === 0}">What's asked most</button></div>
   <div id="ppanel" class="panel">${pp ? paperList(pp) : `<div class="freq">${SUBS.map(s => `<a href="#${hs(s.id)}" class="${tc(s.topic.n)} ${c[s.id] ? '' : 'zero'}"><b>${s.id}</b><span>${esc(s.name)}</span><em>${c[s.id] || 0}</em><span class="bw"><i style="width:${(c[s.id] || 0) / mx * 100}%"></i></span></a>`).join('')}</div><p class="mute small" style="margin-top:16px">Red = never asked yet.</p>`}</div>
   <p class="mute small" style="text-align:center;margin-top:28px">Papers open on Physics &amp; Maths Tutor. Newer series: <a href="https://www.savemyexams.com/a-level/psychology/cie/past-papers/" target="_blank" rel="noopener" style="text-decoration:underline">Save My Exams</a>.</p></div></section>`;
 }
 function paperList(n) {
-  const list = P.filter(p => p.p === n), yrs = [...new Set(list.map(p => p.s.split(' ')[1]))].sort().reverse();
+  const list = P.filter(p => p.p === n), yrsOf = arr => [...new Set(arr.map(p => p.s.split(' ')[1]))].sort().reverse();
+  const cur = list.filter(p => !p.old), old = list.filter(p => p.old);
   const mins = n === 3 ? 45 : 27;
-  return `<p class="mute small" style="text-align:center">${n === 3 ? 'Health section = 30 marks · about 45 minutes.' : 'Section A Health = 18 marks · 27 min. Planning question = 24 marks · 36 min.'} /${n}1 and /${n}3 share the same Health questions.</p>`
-    + yrs.map(y => `<p class="year">${y}</p>` + list.filter(p => p.s.endsWith(y)).map(p => `<div class="prow"><div class="top"><span class="ses">${p.s.split(' ')[0]}</span><span class="nm">9990/${p.v.map(v => n + '' + v).join(' & ')}</span>
-      <span class="lk"><a class="pill o sm" href="${esc(p.links[0].qp)}" target="_blank" rel="noopener">Questions (PDF)</a><a class="pill sm" href="${esc(p.links[0].ms)}" target="_blank" rel="noopener">Mark scheme</a></span></div>
+  const row = p => `<div class="prow"><div class="top"><span class="ses">${p.s.split(' ')[0]}</span><span class="nm">9990/${p.v.map(v => n + '' + v).join(' & ')}</span>
+      <span class="lk"><a class="pill o sm" href="${esc(p.links[0].qp)}" target="_blank" rel="noopener">Questions (PDF)</a><a class="pill sm" href="${esc(p.links[0].ms)}" target="_blank" rel="noopener">Mark scheme</a></span></div>${p.old ? '' : `
       <details><summary>What was asked · start timer</summary>${p.qs.map(q => `<div class="qq"><span>Q${q[0]}</span><a href="#${hs(q[2])}">${q[2]}</a><span>[${q[1]}] ${esc(q[3])}</span></div>`).join('')}
-      <div class="acts"><button class="pill sm" data-timer="${mins}" data-label="${esc(p.s)} P${n}">${mins}-min timer</button>${n === 4 ? `<button class="pill o sm" data-timer="36" data-label="Planning question">Planning · 36 min</button>` : ''}</div></details></div>`).join('')).join('');
+      <div class="acts"><button class="pill sm" data-timer="${mins}" data-label="${esc(p.s)} P${n}">${mins}-min timer</button>${n === 4 ? `<button class="pill o sm" data-timer="36" data-label="Planning question">Planning · 36 min</button>` : ''}</div></details>`}</div>`;
+  const years = arr => yrsOf(arr).map(y => `<p class="year">${y}</p>` + arr.filter(p => p.s.endsWith(y)).map(row).join('')).join('');
+  return `<p class="mute small" style="text-align:center">${n === 3 ? 'Health section = 30 marks · about 45 minutes.' : 'Section A Health = 18 marks · 27 min. Planning question = 24 marks · 36 min.'} /${n}1 and /${n}3 share the same Health questions.</p>`
+    + years(cur)
+    + (old.length ? `<div class="card oldh"><h3>Older papers · 2020–2023</h3><p class="mute small">Set before the 2024 syllabus change, so some studies and question styles differ from what you'll sit. Use them for extra practice; the mark schemes still show what examiners reward. November 2022 isn't available.</p></div>` + years(old) : '');
 }
 let tl = 0, tr = false, ti = null;
 const tick = () => { document.getElementById('tclock').textContent = tl ? Math.floor(tl / 60) + ':' + String(tl % 60).padStart(2, '0') : "Time's up"; };

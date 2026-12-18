@@ -111,7 +111,14 @@ window.MISTAKES = [
     { s: "June 2025", p: 4, v: [1, 3], qs: [["5", 10, "5.3", "Shoshani and Steinmetz – sample, withdrawal, wait-list control, longitudinal"], ["6", 8, "3.2", "UAB categories; psychological treatment for acute pain; weaknesses of observation"], ["11", 24, "3.3", "PLAN: face-to-face interview on TENS for acute pain"]] },
     { s: "June 2025", p: 4, v: [2], qs: [["5", 10, "2.3", "Yokley and Glenwick – dependent measures, other way to inform parents, objective data"], ["6", 8, "3.2", "VAS – what it involves, testing validity, strengths for acute pain"], ["11", 24, "2.1", "PLAN: online closed-question questionnaire on gender and rational non-adherence"]] }
   ];
-  P.forEach(x => { x.links = x.v.map(v => ({ v, qp: pmt(x.s, x.p, v, "QP"), ms: pmt(x.s, x.p, v, "MS") })); });
+  // Older-syllabus papers (before the 2024 syllabus change): links only, no question breakdown.
+  // November 2022 is not available on PMT; March 2020 has no Paper 4.
+  [["March 2020", [2]], ["June 2020", [1, 2, 3]], ["November 2020", [1, 2, 3]],
+   ["March 2021", [2]], ["June 2021", [1, 2, 3]], ["November 2021", [1, 2, 3]],
+   ["March 2022", [2]], ["June 2022", [1, 2, 3]],
+   ["March 2023", [2]], ["June 2023", [1, 2, 3]], ["November 2023", [1, 2, 3]]].forEach(([s, vs]) =>
+    [3, 4].forEach(p => { if (s === "March 2020" && p === 4) return; vs.forEach(v => P.push({ s, p, v: [v], qs: [], old: true })); }));
+  P.forEach(x => { x.links =x.v.map(v => ({ v, qp: pmt(x.s, x.p, v, "QP"), ms: pmt(x.s, x.p, v, "MS") })); });
   window.PAPERS = P;
 })();
 
